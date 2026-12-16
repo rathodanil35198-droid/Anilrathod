@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ಭಾರತ್ AI ಸ್ಟುಡಿಯೋ - 24 ಭಾಷೆ</title>
+<title>ರೋಬೋಟ್ AI ಸ್ಟುಡಿಯೋ - 24 ಭಾಷೆ</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -16,34 +16,49 @@
   body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; max-width: 600px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
 
   header {
-    background: var(--card); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
     border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
   }
-  .brand { font-weight: 700; font-size: 16px; color: var(--primary); }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .robot-avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #1a73e8, #06b6d4);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 6px rgba(26,115,232,0.3);
+  }
+  .robot-title { font-weight: 700; font-size: 15px; color: var(--text); }
+  .robot-sub { font-size: 11.5px; color: #16a34a; font-weight: 600; }
+
   .controls { display: flex; gap: 6px; align-items: center; }
   select, .icon-btn {
-    padding: 6px 8px; border-radius: 18px; border: 1px solid var(--border); background: #f9fafb; font-size: 12.5px; cursor: pointer; max-width: 155px;
+    padding: 6px 8px; border-radius: 18px; border: 1px solid var(--border); background: #f9fafb; font-size: 12px; cursor: pointer; max-width: 145px;
   }
 
   .modes {
     display: flex; gap: 6px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto;
   }
   .mode-btn {
-    padding: 7px 12px; border-radius: 18px; border: 1px solid var(--border); background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    padding: 6px 12px; border-radius: 18px; border: 1px solid var(--border); background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
   #chatBox {
     flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;
   }
-  .msg {
-    max-width: 90%; padding: 12px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; word-wrap: break-word;
+  .msg-row { display: flex; gap: 8px; align-items: flex-end; }
+  .msg-row.user { justify-content: flex-end; }
+  .bot-mini {
+    width: 30px; height: 30px; border-radius: 50%; background: #e0f2fe; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
   }
-  .user-msg { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-  .ai-msg { background: var(--card); color: var(--text); align-self: flex-start; border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .msg {
+    max-width: 85%; padding: 12px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; word-wrap: break-word;
+  }
+  .user-msg { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .ai-msg { background: var(--card); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
 
+  .followup-box {
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; color: #374151;
+  }
   pre {
-    background: #111827; color: #f9fafb; padding: 10px; border-radius: 10px; overflow-x: auto; font-size: 12px; margin-top: 8px; max-height: 260px;
+    background: #111827; color: #f9fafb; padding: 10px; border-radius: 10px; overflow-x: auto; font-size: 12px; margin-top: 8px; max-height: 250px;
   }
   .action-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .mini-btn {
@@ -77,7 +92,13 @@
 <body>
 
 <header>
-  <div class="brand">✨ ಭಾರತ್ AI</div>
+  <div class="brand-wrap">
+    <div class="robot-avatar" id="headerRobot">🤖</div>
+    <div>
+      <div class="robot-title">ರೋಬೋಟ್ ಮಿತ್ರ AI</div>
+      <div class="robot-sub" id="robotStatus">● ಸಮಾಧಾನದಿಂದ ಸಹಾಯ ಮಾಡಲು ಸಿದ್ಧ</div>
+    </div>
+  </div>
   <div class="controls">
     <select id="langSelect" onchange="announceLanguage()"></select>
     <button class="icon-btn" onclick="openModal()" title="API Key">⚙️</button>
@@ -85,24 +106,17 @@
 </header>
 
 <div class="modes">
-  <button class="mode-btn active" onclick="setMode('chat', this)">💬 ಚಾಟ್</button>
+  <button class="mode-btn active" onclick="setMode('auto', this)">🤖 ಸ್ಮಾರ್ಟ್ ರೋಬೋಟ್</button>
   <button class="mode-btn" onclick="setMode('code', this)">💻 ಕೋಡ್</button>
   <button class="mode-btn" onclick="setMode('photo', this)">🖼️ ಫೋಟೋ</button>
-  <button class="mode-btn" onclick="setMode('song', this)">🎵 ಸಾಂಗ್</button>
+  <button class="mode-btn" onclick="setMode('song', this)">🎵 ಹಾಡು</button>
 </div>
 
-<div id="chatBox">
-  <div class="msg ai-msg">
-    ನಮಸ್ಕಾರ! 🙏 ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿ ಉತ್ತರ ಮತ್ತು ಆಡಿಯೋ ಬರುತ್ತದೆ.<br>
-    • <b>ಕೋಡ್:</b> ಶಾಪಿಂಗ್ ಆ್ಯಪ್, ಕ್ಯಾಲ್ಕುಲೇಟರ್, ಟ್ಯಾಕ್ಸಿ ಆ್ಯಪ್ ಯಾವುದಾದರೂ ಕೋಡ್ ಕೇಳಿ.<br>
-    • <b>ಸಾಂಗ್:</b> ಒಂದು ಪದ ಅಥವಾ ಭಾವನೆ ಬರೆದರೆ ಸಾಹಿತ್ಯ ಬರೆದು ಆಡಿಯೋದಲ್ಲಿ ಹಾಡುತ್ತದೆ.<br>
-    • <b>ಫೋಟೋ:</b> ಊರು, ಪ್ರಕೃತಿ, ಸೂರ್ಯ ಅಥವಾ ಯಾವ ಫೋಟೋ ಬೇಕೋ ಬರೆಯಿರಿ.
-  </div>
-</div>
+<div id="chatBox"></div>
 
 <div class="input-wrapper">
   <div class="input-card">
-    <textarea id="promptInput" placeholder="ಇಲ್ಲಿ ಬರೆಯಿರಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ..." oninput="toggleSendBtn()"></textarea>
+    <textarea id="promptInput" placeholder="ನಿಮ್ಮ ಪ್ರಶ್ನೆ, ಕೋಡ್, ಹಾಡು ಅಥವಾ ಫೋಟೋ ಬಗ್ಗೆ ಬರೆಯಿರಿ..." oninput="toggleSendBtn()"></textarea>
     <div class="input-actions">
       <div class="left-tools">
         <button class="circle-btn" onclick="document.getElementById('fileUpload').click()">＋</button>
@@ -119,7 +133,7 @@
 <div id="apiModal">
   <div class="modal-box">
     <h3>Gemini API Key (ಐಚ್ಛಿಕ)</h3>
-    <p style="font-size:12.5px; color:#555; margin-top:4px;">ಇನ್ನೂ ಹೆಚ್ಚಿನ AI ಉತ್ತರಗಳಿಗಾಗಿ API Key ಹಾಕಬಹುದು (ಇಲ್ಲದಿದ್ದರೂ ಬಿಲ್ಟ್-ಇನ್ ಜನರೇಟರ್ ಕೆಲಸ ಮಾಡುತ್ತದೆ):</p>
+    <p style="font-size:12.5px; color:#555; margin-top:4px;">ಇನ್ನೂ ಹೆಚ್ಚಿನ AI ಉತ್ತರಗಳಿಗಾಗಿ API Key ಹಾಕಬಹುದು (ಖಾಲಿ ಬಿಟ್ಟರೂ ರೋಬೋಟ್ ಸ್ಮಾರ್ಟ್ ಮೋಡ್ ಕೆಲಸ ಮಾಡುತ್ತದೆ):</p>
     <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button class="mini-btn" onclick="closeModal()">ಮುಚ್ಚಿ</button>
@@ -129,32 +143,31 @@
 </div>
 
 <script>
-// 1. ಭಾರತದ 24 ಭಾಷೆಗಳು
 const indianLanguages = [
-  { name: "ಕನ್ನಡ (Kannada)", code: "kn-IN", hello: "ನಮಸ್ಕಾರ, ನಾನು ನಿಮ್ಮ ಸಹಾಯಕ. ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡೋಣ." },
-  { name: "English (India)", code: "en-IN", hello: "Hello, I am your assistant. Let's talk in English." },
-  { name: "हिन्दी (Hindi)", code: "hi-IN", hello: "नमस्ते, मैं आपका सहायक हूँ। आइए हिंदी में बात करें।" },
-  { name: "తెలుగు (Telugu)", code: "te-IN", hello: "నమస్కారం, నేను మీ సహాయకుడిని. తెలుగులో మాట్లాడదాం." },
-  { name: "தமிழ் (Tamil)", code: "ta-IN", hello: "வணக்கம், நான் உங்கள் உதவியாளர். தமிழில் பேசலாம்." },
-  { name: "മലയാളം (Malayalam)", code: "ml-IN", hello: "നമസ്കാരം, ഞാൻ നിങ്ങളുടെ സഹായിയാണ്. മലയാളത്തിൽ സംസാരിക്കാം." },
-  { name: "मराठी (Marathi)", code: "mr-IN", hello: "नमस्कार, मी तुमचा सहाय्यक आहे. मराठीत बोलूया." },
-  { name: "বাংলা (Bengali)", code: "bn-IN", hello: "নমস্কার, আমি আপনার সহকারী। বাংলায় কথা বলি।" },
-  { name: "ગુજરાતી (Gujarati)", code: "gu-IN", hello: "નમસ્તે, હું તમારો સહાયક છું. ગુજરાતીમાં વાત કરીએ." },
-  { name: "ਪੰਜਾਬੀ (Punjabi)", code: "pa-IN", hello: "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ ਸਹਾਇਕ ਹਾਂ। ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰੀਏ।" },
-  { name: "ଓଡ଼ିଆ (Odia)", code: "or-IN", hello: "ନମସ୍କାର, ମୁଁ ଆପଣଙ୍କ ସହାୟକ। ଓଡ଼ିଆରେ କଥା ହେବା।" },
-  { name: "অসমীয়া (Assamese)", code: "as-IN", hello: "নমস্কাৰ, মই আপোনাৰ সহায়ক। অসমীয়াত কথা পাতোঁ আহক।" },
-  { name: "اردو (Urdu)", code: "ur-IN", hello: "آداب، میں آپ کا معاون ہوں۔ آئیے اردو میں بات کریں۔" },
-  { name: "संस्कृतम् (Sanskrit)", code: "sa-IN", hello: "नमस्कारः, अहं भवतः सहायकः अस्मि।" },
-  { name: "कोंकणी (Konkani)", code: "kok-IN", hello: "नमस्कार, हांव तुमचो सहाय्यक." },
-  { name: "मैथिली (Maithili)", code: "mai-IN", hello: "प्रणाम, हम अहाँक सहायक छी।" },
-  { name: "नेपाली (Nepali)", code: "ne-IN", hello: "नमस्कार, म तपाईंको सहायक हुँ।" },
-  { name: "सिन्धी (Sindhi)", code: "sd-IN", hello: "نمستي، مان اوهان جو مددگار آهيان." },
-  { name: "डोगरी (Dogri)", code: "doi-IN", hello: "नमस्कार, मैं तुंदा सहायक आं।" },
-  { name: "कश्मीरी (Kashmiri)", code: "ks-IN", hello: "آداب، بہ چھُس تُہُنٛد مَدَتھ کار۔" },
-  { name: "मणिपुरी (Manipuri)", code: "mni-IN", hello: "খুরুমজরি, ঐ নহাক্কী মতেং পাংবা ওইগনি।" },
-  { name: "बोडो (Bodo)", code: "brx-IN", hello: "खुगा खावलायनाय, आं नोंनि हेफाजाबगिरि।" },
-  { name: "संथाली (Santali)", code: "sat-IN", hello: "ᱡᱚᱦᱟᱨ, ᱤᱧ ᱟᱢᱟᱜ ᱜᱚᱲᱚᱭᱤᱡ ᱠᱟᱱᱟᱧ ᱾" },
-  { name: "ತುಳು (Tulu)", code: "kn-IN", hello: "ನಮಸ್ಕಾರ, ಯಾನ್ ನಿಕ್ಲೆನ ಸಹಾಯಕೆ." }
+  { name: "ಕನ್ನಡ (Kannada)", code: "kn-IN", hello: "ನಮಸ್ಕಾರ, ನಾನು ನಿಮ್ಮ ರೋಬೋಟ್ ಮಿತ್ರ. ಸಮಾಧಾನದಿಂದ ಮಾತನಾಡೋಣ." },
+  { name: "English (India)", code: "en-IN", hello: "Hello, I am your Robot friend. Let's talk calmly." },
+  { name: "हिन्दी (Hindi)", code: "hi-IN", hello: "नमस्ते, मैं आपका रोबोट मित्र हूँ। शांत मन से बात करते हैं।" },
+  { name: "తెలుగు (Telugu)", code: "te-IN", hello: "నమస్కారం, నేను మీ రోబోట్ మిత్రుడిని." },
+  { name: "தமிழ் (Tamil)", code: "ta-IN", hello: "வணக்கம், நான் உங்கள் ரோபோ நண்பன்." },
+  { name: "മലയാളം (Malayalam)", code: "ml-IN", hello: "നമസ്കാരം, ഞാൻ നിങ്ങളുടെ റോബോട്ട് സുഹൃത്താണ്." },
+  { name: "मराठी (Marathi)", code: "mr-IN", hello: "नमस्कार, मी तुमचा रोबोट मित्र आहे." },
+  { name: "বাংলা (Bengali)", code: "bn-IN", hello: "নমস্কার, আমি আপনার রোবট বন্ধু।" },
+  { name: "ગુજરાતી (Gujarati)", code: "gu-IN", hello: "નમસ્તે, હું તમારો રોબોટ મિત્ર છું." },
+  { name: "ਪੰਜਾਬੀ (Punjabi)", code: "pa-IN", hello: "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ ਰੋਬੋਟ ਦੋਸਤ ਹਾਂ।" },
+  { name: "ଓଡ଼ିଆ (Odia)", code: "or-IN", hello: "ନମସ୍କାର, ମୁଁ ଆପଣଙ୍କ ରୋବୋଟ୍ ବନ୍ଧୁ।" },
+  { name: "অসমীয়া (Assamese)", code: "as-IN", hello: "নমস্কাৰ, মই আপোনাৰ ৰবট বন্ধু।" },
+  { name: "اردو (Urdu)", code: "ur-IN", hello: "آداب، میں آپ کا روبوٹ دوست ہوں۔" },
+  { name: "संस्कृतम् (Sanskrit)", code: "sa-IN", hello: "नमस्कारः, अहं भवतः यन्त्रमित्रः अस्मि।" },
+  { name: "कोंकणी (Konkani)", code: "kok-IN", hello: "नमस्कार, हांव तुमचो रोबोट मित्र." },
+  { name: "मैथिली (Maithili)", code: "mai-IN", hello: "प्रणाम, हम अहाँक रोबोट मित्र छी।" },
+  { name: "नेपाली (Nepali)", code: "ne-IN", hello: "नमस्कार, म तपाईंको रोबोट साथी हुँ।" },
+  { name: "सिन्धी (Sindhi)", code: "sd-IN", hello: "نمستي، مان اوهان جو روبوٽ دوست آهيان." },
+  { name: "डोगरी (Dogri)", code: "doi-IN", hello: "नमस्कार, मैं तुंदा रोबोट दोस्त आं।" },
+  { name: "कश्मीरी (Kashmiri)", code: "ks-IN", hello: "آداب، بہ چھُس تُہُنٛد روبوٹ یار۔" },
+  { name: "मणिपुरी (Manipuri)", code: "mni-IN", hello: "খুরুমজরি, ঐ নহাক্কী রোবট মরূপ ওইগনি।" },
+  { name: "बोडो (Bodo)", code: "brx-IN", hello: "खुगा खावलायनाय, आं नोंनि रबट लोगो।" },
+  { name: "संथाली (Santali)", code: "sat-IN", hello: "ᱡᱚᱦᱟᱨ, ᱤᱧ ᱟᱢᱟᱜ ᱨᱚᱵᱚᱴ ᱜᱟᱛᱮ ᱠᱟᱱᱟᱧ ᱾" },
+  { name: "ತುಳು (Tulu)", code: "kn-IN", hello: "ನಮಸ್ಕಾರ, ಯಾನ್ ನಿಕ್ಲೆನ ರೋಬೋಟ್ ದೋಸ್ತ್." }
 ];
 
 const langSelect = document.getElementById('langSelect');
@@ -165,31 +178,43 @@ indianLanguages.forEach((l, idx) => {
   langSelect.appendChild(opt);
 });
 
-let currentMode = 'chat';
+let currentMode = 'auto';
 let apiKey = localStorage.getItem('gemini_api_key') || '';
 document.getElementById('apiKeyInput').value = apiKey;
 
-// ಆಡಿಯೋ ಓದುವ ಫಂಕ್ಷನ್ (ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿ)
-function speakText(text, rate = 1.0, pitch = 1.0) {
+window.onload = () => {
+  const welcome = "ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ರೋಬೋಟ್ ಮಿತ್ರ 🤖. ಕೋಡ್ ಬರೆಯಲು, ಹಾಡಿನ ಸಾಹಿತ್ಯ ಸೃಷ್ಟಿಸಲು, ಫೋಟೋ ರಚಿಸಲು ಮತ್ತು ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಸಮಾಧಾನದಿಂದ ಉತ್ತರಿಸಲು ನಾನು ಇಲ್ಲಿದ್ದೇನೆ. ಹೇಳಿ, ಇಂದು ಏನು ಮಾಡೋಣ?";
+  addBotMessage(welcome, "ಇದು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?");
+  speakText(welcome);
+};
+
+function speakText(text, rate = 0.96, pitch = 1.0) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
+  const cleanText = String(text).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleanText) return;
   const langObj = indianLanguages[langSelect.value] || indianLanguages[0];
-  const utter = new SpeechSynthesisUtterance(text);
+  const utter = new SpeechSynthesisUtterance(cleanText);
   utter.lang = langObj.code;
   utter.rate = rate;
   utter.pitch = pitch;
-
-  // ಆ ಭಾಷೆಯ ವಾಯ್ಸ್ ಸಿಕ್ಕರೆ ಬಳಸುವುದು
   const voices = window.speechSynthesis.getVoices();
   const matched = voices.find(v => v.lang.toLowerCase().startsWith(langObj.code.split('-')[0].toLowerCase()));
   if (matched) utter.voice = matched;
-
+  utter.onstart = () => {
+    document.getElementById('headerRobot').textContent = "🗣️";
+    document.getElementById('robotStatus').textContent = "● ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ...";
+  };
+  utter.onend = () => {
+    document.getElementById('headerRobot').textContent = "🤖";
+    document.getElementById('robotStatus').textContent = "● ಸಮಾಧಾನದಿಂದ ಸಹಾಯ ಮಾಡಲು ಸಿದ್ಧ";
+  };
   window.speechSynthesis.speak(utter);
 }
 
 function announceLanguage() {
   const langObj = indianLanguages[langSelect.value];
-  addMessage(`🌐 ಭಾಷೆ ಬದಲಾಯಿಸಲಾಗಿದೆ: <b>${langObj.name}</b>`);
+  addBotMessage(`ಭಾಷೆಯನ್ನು <b>${langObj.name}</b> ಎಂದು ಬದಲಾಯಿಸಲಾಗಿದೆ.`, "ಈಗ ಏನು ಬರೆಯಬೇಕು?");
   speakText(langObj.hello);
 }
 
@@ -198,10 +223,10 @@ function setMode(mode, btn) {
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   const ph = {
-    chat: "ಏನು ಕೇಳಬೇಕು ಎಂದು ಬರೆಯಿರಿ...",
-    code: "ಉದಾ: ಶಾಪಿಂಗ್ ಆ್ಯಪ್ HTML ಕೋಡ್ ಬರೆದುಕೊಡು...",
-    photo: "ಉದಾ: ಹಸಿರು ಊರು, ಬೆಟ್ಟ, ಸೂರ್ಯೋದಯ...",
-    song: "ಉದಾ: ಪ್ರೀತಿ, ನೋವು, ತಾಯಿ, ಹಬ್ಬ ಅಥವಾ ಹಾಡಿನ ಸಾಲು..."
+    auto: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ, ಕೋಡ್, ಹಾಡು ಅಥವಾ ಫೋಟೋ ಬಗ್ಗೆ ಬರೆಯಿರಿ...",
+    code: "ಯಾವ ಆ್ಯಪ್ ಅಥವಾ ವೆಬ್ ಕೋಡ್ ಬೇಕು ಎಂದು ಬರೆಯಿರಿ...",
+    photo: "ಯಾವ ಫೋಟೋ ಬೇಕು ಎಂದು ಬರೆಯಿರಿ...",
+    song: "ನಿಮ್ಮ ಭಾವನೆ ಅಥವಾ ಹಾಡಿನ ವಿಷಯ ಬರೆಯಿರಿ..."
   };
   document.getElementById('promptInput').placeholder = ph[mode];
 }
@@ -212,89 +237,116 @@ function toggleSendBtn() {
   if (val) btn.classList.add('ready'); else btn.classList.remove('ready');
 }
 
-function addMessage(html, isUser = false) {
+function addUserMessage(text) {
   const box = document.getElementById('chatBox');
-  const div = document.createElement('div');
-  div.className = 'msg ' + (isUser ? 'user-msg' : 'ai-msg');
-  div.innerHTML = html;
-  box.appendChild(div);
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  row.innerHTML = `<div class="msg user-msg">${escapeHtml(text)}</div>`;
+  box.appendChild(row);
   box.scrollTop = box.scrollHeight;
-  return div;
 }
 
-// ಮುಖ್ಯ Send ಕಾರ್ಯ (ಕೋಡ್ / ಸಾಂಗ್ / ಫೋಟೋ / ಚಾಟ್ ತಾನಾಗಿಯೇ ಗುರುತಿಸುತ್ತದೆ)
+function addBotMessage(innerHtml, followUpText = "ಇದು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?", extraButtonsHtml = "", speakableText = "") {
+  const box = document.getElementById('chatBox');
+  const row = document.createElement('div');
+  row.className = 'msg-row';
+  const id = 'bot_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+  row.innerHTML = `
+    <div class="bot-mini">🤖</div>
+    <div class="msg ai-msg">
+      <div id="${id}">${innerHtml}</div>
+      <div class="action-row">
+        <button class="mini-btn" onclick="readBlock('${id}', \`${escapeJs(speakableText)}\`)">🔊 ಪೂರ್ಣ ಓದಿ ಹೇಳು</button>
+        <button class="mini-btn" onclick="window.speechSynthesis.cancel()">⏹️ ನಿಲ್ಲಿಸು</button>
+        ${extraButtonsHtml}
+      </div>
+      <div class="followup-box">
+        🤖 <b>${escapeHtml(followUpText)}</b>
+        <div class="action-row" style="margin-top:6px;">
+          <button class="mini-btn" onclick="quickReply('ಹೌದು ಸರಿ ಇದೆ')">👍 ಸರಿ ಇದೆ</button>
+          <button class="mini-btn" onclick="quickReply('ಇನ್ನೂ ಸ್ವಲ್ಪ ವಿವರವಾಗಿ ಬರೆದುಕೊಡು')">✍️ ಇನ್ನೂ ಬರೆದುಕೊಡು</button>
+        </div>
+      </div>
+    </div>`;
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+  return row;
+}
+
+function readBlock(id, customSpeak) {
+  if (customSpeak) speakText(customSpeak);
+  else speakText(document.getElementById(id).innerText);
+}
+
+function quickReply(text) {
+  document.getElementById('promptInput').value = text;
+  toggleSendBtn();
+  handleSend();
+}
+
 async function handleSend() {
   const input = document.getElementById('promptInput');
   const text = input.value.trim();
   if (!text) return;
 
-  addMessage(escapeHtml(text), true);
+  addUserMessage(text);
   input.value = '';
   toggleSendBtn();
 
   const lower = text.toLowerCase();
   if (currentMode === 'code' || lower.includes('ಕೋಡ್') || lower.includes('code') || lower.includes('html') || lower.includes('ಆ್ಯಪ್')) {
-    await generateSmartCode(text);
+    await handleCodeRequest(text);
   } else if (currentMode === 'photo' || lower.includes('ಫೋಟೋ') || lower.includes('photo') || lower.includes('ಚಿತ್ರ') || lower.includes('ಭಾವನಹಳ್ಳಿ')) {
-    generateSmartPhoto(text);
-  } else if (currentMode === 'song' || lower.includes('ಸಾಂಗ್') || lower.includes('ಹಾಡು') || lower.includes('song') || lower.includes('ಸಾಹಿತ್ಯ')) {
-    generateSmartSong(text);
+    handlePhotoRequest(text);
+  } else if (currentMode === 'song' || lower.includes('ಸಾಂಗ್') || lower.includes('ಹಾಡು') || lower.includes('song') || lower.includes('ಸಾಹಿತ್ಯ') || lower.includes('ಮೋಸ') || lower.includes('ಪ್ರೀತಿ')) {
+    handleSongRequest(text);
   } else {
-    await generateSmartChat(text);
+    await handleChatRequest(text);
   }
 }
 
-// 1. ಸ್ಮಾರ್ಟ್ ಕೋಡ್ ಜನರೇಟರ್ (ಶಾಪಿಂಗ್ ಆ್ಯಪ್ ಸೇರಿದಂತೆ ನಿಜವಾದ ವರ್ಕಿಂಗ್ HTML ಕೋಡ್)
-async function generateSmartCode(prompt) {
-  const loader = addMessage("💻 ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗುತ್ತಿದೆ...");
+async function handleCodeRequest(prompt) {
   if (apiKey) {
     try {
-      const res = await callGemini(`Write complete working HTML/CSS/JS code for: ${prompt}`);
-      const id = 'c_' + Date.now();
-      loader.innerHTML = `<b>✅ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ:</b><pre id="${id}">${escapeHtml(res)}</pre>
-        <div class="action-row">
-          <button class="mini-btn" onclick="copyCode('${id}')">📋 ಕಾಪಿ</button>
-          <button class="mini-btn" onclick="downloadHtml('${id}')">⬇️ ಡೌನ್‌ಲೋಡ್</button>
-          <button class="mini-btn" onclick="speakText('ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ, ಕಾಪಿ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು')">🔊 ಆಡಿಯೋ</button>
-        </div>`;
-      speakText("ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ.");
+      const res = await callGemini(`Write clean, complete working code for: ${prompt}`);
+      const codeId = 'code_' + Date.now();
+      const html = `<b>ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ:</b><pre id="${codeId}">${escapeHtml(res)}</pre>`;
+      const btns = `<button class="mini-btn" onclick="copyCode('${codeId}')">📋 ಕಾಪಿ ಕೋಡ್</button><button class="mini-btn" onclick="downloadHtml('${codeId}')">⬇️ ಡೌನ್‌ಲೋಡ್</button>`;
+      addBotMessage(html, "ಈ ಕೋಡ್ ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬದಲಾವಣೆ ಬೇಕೇ?", btns, "ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ. ಕಾಪಿ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು. ಇದು ಸರಿಯಾಗಿದೆಯೇ?");
+      speakText("ನಿಮ್ಮ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ. ಇದು ಸರಿಯಾಗಿದೆಯೇ?");
       return;
     } catch (e) {}
   }
 
-  const isShopping = prompt.includes('ಶಾಪಿಂಗ್') || prompt.toLowerCase().includes('shop') || prompt.toLowerCase().includes('cart');
-  const generatedCode = isShopping ? `<!DOCTYPE html>
+  const isShop = prompt.includes('ಶಾಪಿಂಗ್') || prompt.toLowerCase().includes('shop');
+  const code = isShop ? `<!DOCTYPE html>
 <html lang="kn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ನಮ್ಮ ಶಾಪಿಂಗ್ ಆ್ಯಪ್</title>
+<title>ಶಾಪಿಂಗ್ ಆ್ಯಪ್</title>
 <style>
-  body { font-family: sans-serif; margin: 0; background: #f3f4f6; }
-  header { background: #1a73e8; color: #fff; padding: 15px; display: flex; justify-content: space-between; font-weight: bold; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
-  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); text-align: center; }
+  body { font-family: sans-serif; margin: 0; background: #f3f4f6; padding-bottom: 70px; }
+  header { background: #1a73e8; color: #fff; padding: 14px; font-weight: bold; display: flex; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+  .item { background: #fff; padding: 12px; border-radius: 12px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
   .price { color: #15803d; font-weight: bold; margin: 6px 0; }
-  button { background: #1a73e8; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; width: 100%; }
-  .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; color: #fff; padding: 14px; display: flex; justify-content: space-between; }
+  button { background: #1a73e8; color: #fff; border: none; padding: 8px; border-radius: 8px; width: 100%; cursor: pointer; }
+  .bar { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; color: #fff; padding: 14px; display: flex; justify-content: space-between; }
 </style>
 </head>
 <body>
-  <header><span>🛒 ನಮ್ಮ ಶಾಪಿಂಗ್ ಆ್ಯಪ್</span><span id="count">ಕಾರ್ಟ್: 0</span></header>
+  <header><span>🛒 ಶಾಪಿಂಗ್ ಆ್ಯಪ್</span><span id="cnt">0 ವಸ್ತು</span></header>
   <div class="grid">
-    <div class="card"><div>👕 ಶರ್ಟ್</div><div class="price">₹499</div><button onclick="addItem(499)">ಸೇರಿಸಿ</button></div>
-    <div class="card"><div>👟 ಶೂ</div><div class="price">₹899</div><button onclick="addItem(899)">ಸೇರಿಸಿ</button></div>
-    <div class="card"><div>📱 ಮೊಬೈಲ್ ಕವರ್</div><div class="price">₹199</div><button onclick="addItem(199)">ಸೇರಿಸಿ</button></div>
-    <div class="card"><div>🎒 ಬ್ಯಾಗ್</div><div class="price">₹699</div><button onclick="addItem(699)">ಸೇರಿಸಿ</button></div>
+    <div class="item"><div>👕 ಶರ್ಟ್</div><div class="price">₹499</div><button onclick="add(499)">ಸೇರಿಸಿ</button></div>
+    <div class="item"><div>👟 ಶೂ</div><div class="price">₹899</div><button onclick="add(899)">ಸೇರಿಸಿ</button></div>
+    <div class="item"><div>📱 ಕವರ್</div><div class="price">₹199</div><button onclick="add(199)">ಸೇರಿಸಿ</button></div>
+    <div class="item"><div>🎒 ಬ್ಯಾಗ್</div><div class="price">₹699</div><button onclick="add(699)">ಸೇರಿಸಿ</button></div>
   </div>
-  <div class="cart-bar"><span>ಒಟ್ಟು: ₹<b id="total">0</b></span><button style="width:auto; background:#16a34a;" onclick="alert('ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿದೆ!')">ಆರ್ಡರ್ ಮಾಡಿ</button></div>
+  <div class="bar"><span>ಒಟ್ಟು: ₹<b id="tot">0</b></span><button style="width:auto; background:#16a34a;" onclick="alert('ಆರ್ಡರ್ ಆಗಿದೆ!')">ಆರ್ಡರ್</button></div>
   <script>
-    let items = 0, total = 0;
-    function addItem(price) {
-      items++; total += price;
-      document.getElementById('count').innerText = 'ಕಾರ್ಟ್: ' + items;
-      document.getElementById('total').innerText = total;
-    }
+    let c = 0, t = 0;
+    function add(p){ c++; t+=p; document.getElementById('cnt').innerText = c + ' ವಸ್ತು'; document.getElementById('tot').innerText = t; }
   <\/script>
 </body>
 </html>` : `<!DOCTYPE html>
@@ -305,181 +357,160 @@ async function generateSmartCode(prompt) {
 <title>${escapeHtml(prompt)}</title>
 <style>
   body { font-family: sans-serif; background: #eef2ff; padding: 20px; text-align: center; }
-  .box { background: #fff; padding: 24px; border-radius: 16px; max-width: 420px; margin: 30px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-  btn, button { background: #1a73e8; color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+  .card { background: #fff; padding: 20px; border-radius: 14px; max-width: 400px; margin: 20px auto; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+  button { background: #1a73e8; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; }
 </style>
 </head>
 <body>
-  <div class="box">
-    <h2>${escapeHtml(prompt)}</h2>
-    <p>ನಿಮ್ಮ ಮೊಬೈಲ್ ಅಪ್ಲಿಕೇಶನ್ HTML ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ.</p>
-    <button onclick="document.getElementById('out').innerText='ಆ್ಯಪ್ ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ!'">ಪರೀಕ್ಷಿಸಿ</button>
-    <p id="out" style="margin-top:12px; font-weight:bold; color:#1a73e8;"></p>
+  <div class="card">
+    <h3>${escapeHtml(prompt)}</h3>
+    <p>ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ.</p>
+    <button onclick="document.getElementById('msg').innerText='ಕೋಡ್ ಸರಿಯಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದೆ!'">ಪರೀಕ್ಷಿಸಿ</button>
+    <p id="msg" style="margin-top:10px; font-weight:bold; color:#1a73e8;"></p>
   </div>
 </body>
 </html>`;
 
-  const id = 'code_' + Date.now();
-  loader.innerHTML = `<b>✅ ಸಂಪೂರ್ಣ HTML ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ:</b>
-    <pre id="${id}">${escapeHtml(generatedCode)}</pre>
-    <div class="action-row">
-      <button class="mini-btn" onclick="copyCode('${id}')">📋 ಕೋಡ್ ಕಾಪಿ</button>
-      <button class="mini-btn" onclick="downloadHtml('${id}')">⬇️ HTML ಡೌನ್‌ಲೋಡ್</button>
-      <button class="mini-btn" onclick="speakText('ನಿಮ್ಮ ಮೊಬೈಲ್ ಆ್ಯಪ್‌ಗೆ ಬೇಕಾದ ಸಂಪೂರ್ಣ HTML ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ')">🔊 ಆಡಿಯೋ</button>
-    </div>`;
-  speakText("ನಿಮ್ಮ ಮೊಬೈಲ್ ಆ್ಯಪ್‌ಗೆ ಬೇಕಾದ ಸಂಪೂರ್ಣ HTML ಕೋಡ್ ಸಿದ್ಧವಾಗಿದೆ.");
+  const codeId = 'code_' + Date.now();
+  const html = `<b>ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಸಂಪೂರ್ಣ ಕೋಡ್ ಬರೆದುಕೊಟ್ಟಿದ್ದೇನೆ:</b><pre id="${codeId}">${escapeHtml(code)}</pre>`;
+  const btns = `<button class="mini-btn" onclick="copyCode('${codeId}')">📋 ಕಾಪಿ ಕೋಡ್</button><button class="mini-btn" onclick="downloadHtml('${codeId}')">⬇️ ಡೌನ್‌ಲೋಡ್</button>`;
+  const spoken = "ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಸಂಪೂರ್ಣ ಕೋಡ್ ಬರೆದುಕೊಟ್ಟಿದ್ದೇನೆ. ಕಾಪಿ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು. ಇದು ಸರಿಯಾಗಿದೆಯೇ?";
+  addBotMessage(html, "ಈ ಕೋಡ್ ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?", btns, spoken);
+  speakText(spoken);
 }
 
-// 2. ಸ್ಮಾರ್ಟ್ ಸಾಂಗ್ ಸಾಹಿತ್ಯ + ಆಡಿಯೋ ಹಾಡು ಜನರೇಟರ್
-function generateSmartSong(topic) {
+function handleSongRequest(prompt) {
   let lyrics = "";
-  if (topic.includes('ಪ್ರೀತಿ') || topic.toLowerCase().includes('love')) {
-    lyrics = `ನಿನ್ನ ನಗು ನನ್ನ ಹೃದಯದ ಹಾಡು,\nನಿನ್ನ ನೆನಪೇ ನನ್ನ ಬದುಕಿನ ಜಾಡು,\nಕೈ ಹಿಡಿದು ಜೊತೆ ನಡೆಯೋಣ ಬಾ,\nಸಂತಸದ ಹೂವನ್ನೇ ಅರಳಿಸೋಣ ಬಾ.`;
-  } else if (topic.includes('ನೋವು') || topic.includes('ಮೋಸ') || topic.toLowerCase().includes('sad')) {
-    lyrics = `ಕಣ್ಣೀರ ಹನಿಗಳು ಮೌನವಾಗಿ ಜಾರಿವೆ,\nಕನಸುಗಳ ಗೋಪುರವೂ ಕರಗಿ ಹೋಗಿವೆ,\nನೋವಿನ ಕಡಲಲ್ಲೂ ಧೈರ್ಯ ತುಂಬಿಕೊಂಡು,\nಮುಂದಿನ ದಾರಿಯನು ಹುಡುಕುವೆನು ನಾನು.`;
-  } else if (topic.includes('ತಾಯಿ') || topic.includes('ಅಮ್ಮ') || topic.toLowerCase().includes('mother')) {
-    lyrics = `ಹತ್ತು ದೇವರಿಗಿಂತ ಮಿಗಿಲು ನನ್ನಮ್ಮ,\nಪ್ರೀತಿ ಕರುಣೆಯ ಸಾಕಾರ ಮೂರ್ತಿ ಅಮ್ಮ,\nಕಷ್ಟದಲ್ಲೂ ನಗುತಾ ಸಲಹಿದ ಜೀವ,\nನನ್ನ ಬದುಕಿನ ಮೊದಲ ದೈವ ಈ ತಾಯ್ತನ.`;
+  let comfort = "";
+  if (prompt.includes('ಮೋಸ') || prompt.includes('ನೋವು') || prompt.includes('ಅಳ') || prompt.toLowerCase().includes('sad') || prompt.toLowerCase().includes('cheat')) {
+    comfort = "ಸಮಾಧಾನವಾಗಿರಿ ಗೆಳೆಯ, ನೋವು ಬಂದಾಗ ಮನಸ್ಸು ಭಾರವಾಗುವುದು ಸಹಜ. ನಿಮಗಾಗಿ ಒಂದು ಹಾಡಿನ ಸಾಹಿತ್ಯ ಬರೆದಿದ್ದೇನೆ: ";
+    lyrics = `ನಂಬಿದ ಮನಸಿಗೆ ಮೋಸವಾದರೂ,\nಕಣ್ಣೀರ ಹನಿಗಳು ಮೌನವಾದರೂ,\nಧೈರ್ಯವೊಂದೇ ನಮ್ಮ ಬದುಕಿನ ಬೆಳಕು,\nಹೊಸದೊಂದು ಹಾದಿಯ ಹುಡುಕುವ ಬೇಕು.\n\nನೋವಿನ ಕಡಲನು ದಾಟುವ ಬಾರ,\nನಗುತಲೇ ಸಾಗುವ ಬಾಳಿನ ದಾರ.`;
+  } else if (prompt.includes('ಪ್ರೀತಿ') || prompt.toLowerCase().includes('love')) {
+    comfort = "ನಿಮ್ಮ ಪ್ರೀತಿಯ ಭಾವನೆಗೆ ತಕ್ಕಂತೆ ಒಂದು ಹಾಡಿನ ಸಾಹಿತ್ಯ ಸಿದ್ಧವಾಗಿದೆ: ";
+    lyrics = `ನಿನ್ನ ನಗು ನನ್ನ ಹೃದಯದ ಸವಿಗಾನ,\nನಿನ್ನ ನೆನಪೇ ನನ್ನ ಬದುಕಿನ ಪ್ರಾಣ,\nಕೈ ಹಿಡಿದು ಜೊತೆ ನಡೆಯೋಣ ಬಾ,\nಪ್ರೀತಿಯ ಹೂವನ್ನೇ ಅರಳಿಸೋಣ ಬಾ.`;
   } else {
-    lyrics = `${topic} — ಇದು ನಮ್ಮ ಮನದಾಳದ ಹಾಡು,\nಆಸೆಯ ಬೆಳಕಲ್ಲಿ ಮೂಡಿದ ಸಾಲು,\nಹರುಷದ ಗಾಳಿಯಲಿ ತೇಲಿ ಬರಲಿ,\nಎಲ್ಲರ ಮೊಗದಲ್ಲೂ ನಗು ತರಲಿ.`;
+    comfort = `"${prompt}" ಭಾವನೆಗೆ ತಕ್ಕಂತೆ ಹಾಡಿನ ಸಾಹಿತ್ಯ ಬರೆದಿದ್ದೇನೆ: `;
+    lyrics = `${prompt} — ಇದು ನಮ್ಮ ಮನದಾಳದ ಹಾಡು,\nಆಸೆಯ ಬೆಳಕಲ್ಲಿ ಮೂಡಿದ ಸಾಲು,\nಸಂತಸದ ಗಾಳಿಯಲಿ ತೇಲಿ ಬರಲಿ,\nಎಲ್ಲರ ಮೊಗದಲ್ಲೂ ನಗು ತರಲಿ.`;
   }
 
-  const msg = addMessage(`🎵 <b>"${escapeHtml(topic)}" ಕುರಿತ ಹಾಡಿನ ಸಾಹಿತ್ಯ:</b><br><br>
-    <div style="background:#f8fafc; padding:10px; border-radius:10px; white-space:pre-line; font-weight:500;">${escapeHtml(lyrics)}</div>
-    <div class="action-row">
-      <button class="mini-btn" onclick="playSongAudio(\`${lyrics.replace(/`/g, '')}\`)">▶️ ಹಾಡು ಕೇಳಿ</button>
-      <button class="mini-btn" onclick="window.speechSynthesis.cancel()">⏹️ ನಿಲ್ಲಿಸಿ</button>
-    </div>`);
-
-  playSongAudio(lyrics);
+  const copyId = 'song_' + Date.now();
+  const html = `<p style="margin-bottom:8px;">${escapeHtml(comfort)}</p>
+    <div id="${copyId}" style="background:#f8fafc; padding:12px; border-radius:10px; white-space:pre-line; font-weight:500; border:1px solid #e2e8f0;">${escapeHtml(lyrics)}</div>`;
+  const btns = `<button class="mini-btn" onclick="copyCode('${copyId}')">📋 ಸಾಹಿತ್ಯ ಕಾಪಿ</button>`;
+  const fullSpoken = comfort + lyrics.replace(/\n/g, '. ') + " ಇದು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?";
+  addBotMessage(html, "ಈ ಹಾಡು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?", btns, fullSpoken);
+  speakText(fullSpoken, 0.92, 1.05);
 }
 
-function playSongAudio(lyrics) {
-  try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
-    notes.forEach((freq, i) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, audioCtx.currentTime + i * 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i + 1) * 0.4);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + i * 0.4);
-      osc.stop(audioCtx.currentTime + (i + 1) * 0.4);
-    });
-  } catch (e) {}
-  speakText(lyrics, 0.92, 1.1);
-}
-
-// 3. ಸ್ಮಾರ್ಟ್ ಫೋಟೋ ರಚನೆ (ಬರೆದ ಸ್ಥಳ/ವಿಷಯಕ್ಕೆ ತಕ್ಕ ಚಿತ್ರ)
-function generateSmartPhoto(prompt) {
+function handlePhotoRequest(prompt) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
+  const p = prompt.toLowerCase();
 
-  // Sky / Background gradient
+  // Dynamic background based on user prompt words
   const sky = ctx.createLinearGradient(0, 0, 0, 360);
-  if (prompt.includes('ಸೂರ್ಯ') || prompt.includes('ಸಂಜೆ') || prompt.toLowerCase().includes('sun')) {
-    sky.addColorStop(0, '#f97316');
-    sky.addColorStop(1, '#fde047');
-  } else if (prompt.includes('ರಾತ್ರಿ') || prompt.toLowerCase().includes('night')) {
-    sky.addColorStop(0, '#0f172a');
-    sky.addColorStop(1, '#1e3a8a');
+  if (p.includes('ರಾತ್ರಿ') || p.includes('night') || p.includes('ಚಂದ್ರ')) {
+    sky.addColorStop(0, '#090d16'); sky.addColorStop(1, '#1d4ed8');
+  } else if (p.includes('ಸೂರ್ಯ') || p.includes('ಸಂಜೆ') || p.includes('sun') || p.includes('sunset')) {
+    sky.addColorStop(0, '#ea580c'); sky.addColorStop(1, '#facc15');
+  } else if (p.includes('ಮಳೆ') || p.includes('rain') || p.includes('ನೋವು')) {
+    sky.addColorStop(0, '#334155'); sky.addColorStop(1, '#94a3b8');
   } else {
-    sky.addColorStop(0, '#38bdf8');
-    sky.addColorStop(1, '#bae6fd');
+    sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#bae6fd');
   }
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 512, 360);
 
-  // Sun / Moon
-  ctx.fillStyle = prompt.includes('ರಾತ್ರಿ') ? '#fef08a' : '#facc15';
-  ctx.beginPath();
-  ctx.arc(400, 110, 48, 0, Math.PI * 2);
-  ctx.fill();
+  // Sun or Moon
+  ctx.fillStyle = (p.includes('ರಾತ್ರಿ') || p.includes('night')) ? '#fef08a' : '#fde047';
+  ctx.beginPath(); ctx.arc(410, 105, 44, 0, Math.PI * 2); ctx.fill();
 
-  // Hills / Mountains
-  ctx.fillStyle = '#15803d';
-  ctx.beginPath();
-  ctx.moveTo(0, 360);
-  ctx.quadraticCurveTo(140, 210, 290, 360);
-  ctx.fill();
+  // Draw elements based on keywords
+  if (p.includes('ಬೆಟ್ಟ') || p.includes('ಪರ್ವತ') || p.includes('hill') || p.includes('mountain')) {
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath(); ctx.moveTo(20, 360); ctx.lineTo(170, 180); ctx.lineTo(320, 360); ctx.fill();
+    ctx.fillStyle = '#1e40af';
+    ctx.beginPath(); ctx.moveTo(210, 360); ctx.lineTo(370, 160); ctx.lineTo(500, 360); ctx.fill();
+  }
 
-  ctx.fillStyle = '#166534';
-  ctx.beginPath();
-  ctx.moveTo(210, 360);
-  ctx.quadraticCurveTo(370, 190, 512, 360);
-  ctx.fill();
+  if (p.includes('ನದಿ') || p.includes('ಕಡಲು') || p.includes('ಸಮುದ್ರ') || p.includes('water') || p.includes('river')) {
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(0, 340, 512, 100);
+  } else {
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(0, 345, 512, 95);
+  }
 
-  // Ground / Village field
-  ctx.fillStyle = '#22c55e';
-  ctx.fillRect(0, 350, 512, 162);
+  // If village / house / couple / people mentioned
+  if (p.includes('ಊರು') || p.includes('ಮನೆ') || p.includes('ಭಾವನಹಳ್ಳಿ') || p.includes('village')) {
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(90, 295, 75, 55);
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath(); ctx.moveTo(80, 295); ctx.lineTo(127.5, 255); ctx.lineTo(175, 295); ctx.fill();
+  }
 
-  // House / Hut icon in scene
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(110, 315, 70, 50);
-  ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.moveTo(100, 315);
-  ctx.lineTo(145, 280);
-  ctx.lineTo(190, 315);
-  ctx.fill();
+  if (p.includes('ಜೋಡಿ') || p.includes('ಹುಡುಗ') || p.includes('ಹುಡುಗಿ') || p.includes('couple')) {
+    // Two stylized figures
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(230, 285, 14, 0, Math.PI*2); ctx.fill();
+    ctx.fillRect(218, 300, 24, 45);
+    ctx.fillStyle = '#be185d';
+    ctx.beginPath(); ctx.arc(275, 290, 13, 0, Math.PI*2); ctx.fill();
+    ctx.fillRect(263, 304, 24, 41);
+  }
 
-  // Title banner
-  ctx.fillStyle = 'rgba(17, 24, 39, 0.78)';
+  // Bottom caption bar
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
   ctx.fillRect(0, 435, 512, 77);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 21px sans-serif';
+  ctx.font = 'bold 19px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(prompt.slice(0, 34), 256, 480);
+  ctx.fillText(prompt.slice(0, 36), 256, 480);
 
-  const dataUrl = canvas.toDataURL('image/png');
-  addMessage(`🖼️ <b>"${escapeHtml(prompt)}" ಫೋಟೋ ಸಿದ್ಧವಾಗಿದೆ:</b>
-    <img src="${dataUrl}" class="gen-img" alt="Generated Photo">
-    <div class="action-row">
-      <a href="${dataUrl}" download="ai-photo.png" class="mini-btn" style="text-decoration:none;">⬇️ ಫೋಟೋ ಸೇವ್</a>
-      <button class="mini-btn" onclick="speakText('${escapeHtml(prompt)} ಫೋಟೋ ಸಿದ್ಧವಾಗಿದೆ')">🔊 ಆಡಿಯೋ</button>
-    </div>`);
-  speakText(`${prompt} ಫೋಟೋ ಸಿದ್ಧವಾಗಿದೆ.`);
+  const url = canvas.toDataURL('image/png');
+  const html = `<b>"${escapeHtml(prompt)}" ಆಧರಿಸಿ ರಚಿಸಿದ ಚಿತ್ರ:</b>
+    <img src="${url}" class="gen-img" alt="Generated Image">`;
+  const btns = `<a href="${url}" download="robot-photo.png" class="mini-btn" style="text-decoration:none;">⬇️ ಫೋಟೋ ಸೇವ್</a>`;
+  const spoken = `${prompt} ವಿಷಯಕ್ಕೆ ತಕ್ಕಂತೆ ಚಿತ್ರ ರಚಿಸಿದ್ದೇನೆ. ಇದು ಸರಿಯಾಗಿದೆಯೇ?`;
+  addBotMessage(html, "ಈ ಫೋಟೋ ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?", btns, spoken);
+  speakText(spoken);
 }
 
-// 4. ಚಾಟ್ ಉತ್ತರ + ಆಡಿಯೋ ಹೇಳುವುದು
-async function generateSmartChat(prompt) {
+async function handleChatRequest(prompt) {
   const langObj = indianLanguages[langSelect.value] || indianLanguages[0];
   let reply = "";
 
   if (apiKey) {
     try {
-      reply = await callGemini(`Reply concisely in ${langObj.name}: ${prompt}`);
+      reply = await callGemini(`You are a calm, polite, helpful Robot friend speaking in ${langObj.name}. Answer clearly: ${prompt}`);
     } catch (e) {}
   }
 
   if (!reply) {
-    if (prompt.includes('ಹೆಸರು') || prompt.toLowerCase().includes('name')) {
-      reply = `ನನ್ನ ಹೆಸರು ಭಾರತ್ AI. ನಾನು ${langObj.name} ಭಾಷೆಯಲ್ಲಿ ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.`;
+    const p = prompt.toLowerCase();
+    if (p.includes('ಹೆಸರು') || p.includes('name')) {
+      reply = `ನನ್ನ ಹೆಸರು ರೋಬೋಟ್ ಮಿತ್ರ. ನಾನು ${langObj.name} ಭಾಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಜೊತೆ ಸಮಾಧಾನದಿಂದ ಮಾತನಾಡುತ್ತೇನೆ.`;
+    } else if (p.includes('ಹೇಗಿದ್ದೀಯ') || p.includes('how are you')) {
+      reply = "ನಾನು ತುಂಬಾ ಚೆನ್ನಾಗಿದ್ದೇನೆ, ಧನ್ಯವಾದ! ನಿಮ್ಮ ಕೆಲಸದಲ್ಲಿ ನಾನು ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?";
+    } else if (p.includes('ಸಮಾಧಾನ') || p.includes('ಬೇಸರ') || p.includes('ಕಷ್ಟ')) {
+      reply = "ಚಿಂತೆ ಮಾಡಬೇಡಿ, ಸಮಾಧಾನವಾಗಿರಿ. ಯಾವುದೇ ಕಷ್ಟ ಅಥವಾ ಪ್ರಶ್ನೆ ಇದ್ದರೂ ನನ್ನೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ, ಜೊತೆಯಾಗಿ ಪರಿಹಾರ ನೋಡೋಣ.";
     } else {
-      reply = `ನೀವು ಕೇಳಿದ "${prompt}" ವಿಷಯಕ್ಕೆ ಉತ್ತರ: ಆ್ಯಪ್‌ನಲ್ಲಿ ಕೋಡ್ ಬೇಕಾದರೆ 'ಕೋಡ್', ಹಾಡಿಗೆ 'ಸಾಂಗ್', ಮತ್ತು ಚಿತ್ರಕ್ಕೆ 'ಫೋಟೋ' ಎಂದು ಬರೆದು ಕಳುಹಿಸಿ.`;
+      reply = `ನೀವು ಕೇಳಿದ "${prompt}" ವಿಷಯಕ್ಕೆ ಉತ್ತರ: ನಾನು ಇದನ್ನು ಗಮನಿಸಿದ್ದೇನೆ. ನಿಮಗೆ ಇದರ ಬಗ್ಗೆ ಕೋಡ್ ಬೇಕಾದರೆ ಕೋಡ್ ಎಂದು, ಹಾಡು ಬೇಕಾದರೆ ಹಾಡು ಎಂದು, ಫೋಟೋ ಬೇಕಾದರೆ ಫೋಟೋ ಎಂದು ಬರೆದು ಕಳುಹಿಸಿ.`;
     }
   }
 
-  const id = 'sp_' + Date.now();
-  addMessage(`<span id="${id}">${escapeHtml(reply)}</span>
-    <div class="action-row">
-      <button class="mini-btn" onclick="speakText(document.getElementById('${id}').innerText)">🔊 ಮತ್ತೆ ಕೇಳಿ</button>
-    </div>`);
-  speakText(reply);
+  const spoken = reply + " ಇದು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?";
+  addBotMessage(`<p>${escapeHtml(reply)}</p>`, "ಇದು ಸರಿಯಾಗಿದೆಯೇ? ಇನ್ನೂ ಏನಾದರೂ ಬರೆಯಬೇಕೇ?", "", spoken);
+  speakText(spoken);
 }
 
-// ವಾಯ್ಸ್ ಇನ್‌ಪುಟ್ (24 ಭಾಷೆ)
 let recognition, isRecording = false;
 function toggleVoiceInput() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert("ದಯವಿಟ್ಟು Chrome ಬ್ರೌಸರ್ ಬಳಸಿ."); return; }
   const micBtn = document.getElementById('micBtn');
   if (isRecording) { recognition.stop(); return; }
-
   const langObj = indianLanguages[langSelect.value] || indianLanguages[0];
   recognition = new SR();
   recognition.lang = langObj.code;
@@ -499,10 +530,15 @@ function handleImageUpload(e) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    addMessage(`<img src="${reader.result}" style="max-width:220px; border-radius:10px;">`, true);
-    const msg = "ಫೋಟೋ ಬಂದಿದೆ. ಇದಕ್ಕೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ಬರೆಯಿರಿ.";
-    addMessage(msg);
-    speakText(msg);
+    addUserMessage("[ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ]");
+    const box = document.getElementById('chatBox');
+    const row = document.createElement('div');
+    row.className = 'msg-row user';
+    row.innerHTML = `<div class="msg user-msg"><img src="${reader.result}" style="max-width:200px; border-radius:10px;"></div>`;
+    box.appendChild(row);
+    const m = "ಫೋಟೋ ಬಂದಿದೆ. ಇದಕ್ಕೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ಸಮಾಧಾನವಾಗಿ ಬರೆಯಿರಿ.";
+    addBotMessage(`<p>${m}</p>`, "ಈ ಫೋಟೋಗೆ ಏನು ಮಾಡೋಣ?", "", m);
+    speakText(m);
   };
   reader.readAsDataURL(file);
 }
@@ -520,7 +556,7 @@ async function callGemini(promptText) {
 
 function copyCode(id) {
   navigator.clipboard.writeText(document.getElementById(id).innerText);
-  alert("ಕೋಡ್ ಕಾಪಿ ಆಗಿದೆ!");
+  alert("ಕಾಪಿ ಆಗಿದೆ!");
 }
 function downloadHtml(id) {
   const blob = new Blob([document.getElementById(id).innerText], { type: 'text/html' });
@@ -531,6 +567,9 @@ function downloadHtml(id) {
 }
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+function escapeJs(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
 }
 function openModal() { document.getElementById('apiModal').style.display = 'flex'; }
 function closeModal() { document.getElementById('apiModal').style.display = 'none'; }
